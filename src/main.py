@@ -1,32 +1,38 @@
-"""
-Command line runner for the Music Recommender Simulation.
+from tabulate import tabulate
+from src.recommender import load_songs, recommend_songs
 
-This file helps you quickly run and test your recommender.
+# Three distinct user profiles for stress-testing the recommender (rubric SF6 / core req 6)
+PROFILES = {
+    "High-Energy Pop": {"genre": "pop", "mood": "happy", "energy": 0.85},
+    "Chill Lofi": {"genre": "lofi", "mood": "chill", "energy": 0.35},
+    "Deep Intense Rock": {"genre": "rock", "mood": "intense", "energy": 0.95},
+}
 
-You will implement the functions in recommender.py:
-- load_songs
-- score_song
-- recommend_songs
-"""
 
-from recommender import load_songs, recommend_songs
+def print_recommendations_table(profile_name: str, recommendations) -> None:
+    """Prints a formatted table of recommendations with title, score, and reasons."""
+    rows = [
+        [song["title"], song["artist"], f"{score:.2f}", explanation]
+        for song, score, explanation in recommendations
+    ]
+    print(f"\n=== {profile_name} ===")
+    print(
+        tabulate(
+            rows,
+            headers=["Title", "Artist", "Score", "Why it was recommended"],
+            tablefmt="github",
+        )
+    )
 
 
 def main() -> None:
-    songs = load_songs("data/songs.csv") 
+    songs = load_songs("data/songs.csv")
+    print(f"Loaded songs: {len(songs)}")
 
-    # Starter example profile
-    user_prefs = {"genre": "pop", "mood": "happy", "energy": 0.8}
+    for profile_name, user_prefs in PROFILES.items():
+        recommendations = recommend_songs(user_prefs, songs, k=5)
 
-    recommendations = recommend_songs(user_prefs, songs, k=5)
-
-    print("\nTop recommendations:\n")
-    for rec in recommendations:
-        # You decide the structure of each returned item.
-        # A common pattern is: (song, score, explanation)
-        song, score, explanation = rec
-        print(f"{song['title']} - Score: {score:.2f}")
-        print(f"Because: {explanation}")
+        print_recommendations_table(profile_name, recommendations)
         print()
 
 
